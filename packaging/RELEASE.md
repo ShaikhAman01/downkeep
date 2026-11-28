@@ -1,15 +1,21 @@
-# Downkeep 0.1.1
+# Downkeep 0.1.2
 
 Careful cleanup for your Downloads folder. Free, no account, nothing leaves your computer.
 
+**New in 0.1.2**
+
+- Automatic: a folder set to "at the next check" now moves a finished new file at the first hourly check. Before, it took one to two hours.
+- Automatic: changing two folders quickly now saves both. Before, the first change could be lost.
+- Change folders: screen readers now hear a folder's new name while you type it.
+
 **New in 0.1.1**
 
-- When you turn Automatic on, you can now choose which folders take new files, and when, before confirming. Before, there was no way to change them until it was already on.
+- When you turn Automatic on, you can now choose which folders take new files, and when, before confirming.
 
 **Download**
 
-- Windows 10 or 11 (64-bit): `Downkeep-0.1.1-windows-x64.zip`
-- Linux (64-bit, glibc 2.35 or newer, for example Ubuntu 22.04 or later): `downkeep-0.1.1-linux-x64.tar.gz`
+- Windows 10 or 11 (64-bit): `Downkeep-0.1.2-windows-x64.zip`
+- Linux (64-bit, glibc 2.35 or newer, for example Ubuntu 22.04 or later): `downkeep-0.1.2-linux-x64.tar.gz`
 
 It uses Chrome, Edge, Brave, Firefox or another browser you already have for its window.
 
