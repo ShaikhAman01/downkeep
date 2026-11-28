@@ -88,21 +88,18 @@ function edit({ rules, kinds, defaults }) {
   function row(rule) {
     const mine = !builtIn.has(rule.id);
     const { input, error, hint, suggested } = nameField(rule);
-    fill.set(rule, suggested);
     const tools = h("div", { class: "tools" });
     const details = h("div", { class: "details" });
     const summary = h("p", { class: "takes" }, bdi(takes(rule)));
     if (mine) {
       const place = own().indexOf(rule);
-      const called = rule.folder ? clean(rule.folder) : "new folder";
       tools.append(
         button("text", opened === rule ? "Done choosing" : "Choose files", () => { opened = opened === rule ? null : rule; draw(rule, ".edit"); }, {
           "aria-expanded": String(opened === rule),
-          "aria-label": opened === rule ? `Done choosing files for ${called}` : `Choose which files go to ${called}. To rename it, type in its name box.`,
         }),
-        button("text", "Move up", () => shift(rule, -1), { "aria-label": `Move ${called} up`, ...(place === 0 ? { disabled: "" } : {}) }),
-        button("text", "Move down", () => shift(rule, 1), { "aria-label": `Move ${called} down`, ...(place === own().length - 1 ? { disabled: "" } : {}) }),
-        button("text", "Delete", () => remove(rule), { "aria-label": `Delete ${called}` }),
+        button("text", "Move up", () => shift(rule, -1), place === 0 ? { disabled: "" } : {}),
+        button("text", "Move down", () => shift(rule, 1), place === own().length - 1 ? { disabled: "" } : {}),
+        button("text", "Delete", () => remove(rule)),
       );
       ["edit", "up", "down", "delete"].forEach((name, index) => tools.children[index].classList.add(name));
       const changed = () => {
@@ -112,14 +109,27 @@ function edit({ rules, kinds, defaults }) {
       };
       if (opened === rule) details.append(...editor(rule, changed));
     }
+    const toggle = switchButton(rule.on, "", (on, control) => {
+      rule.on = on;
+      control.setAttribute("aria-checked", String(on));
+      item.classList.toggle("off", !on);
+    });
+    /** Every control is named after the folder, also while its name is being typed. */
+    const labels = () => {
+      const called = rule.folder ? clean(rule.folder) : "new folder";
+      toggle.setAttribute("aria-label", clean(`Use ${rule.folder || "this folder"}`));
+      if (!mine) return;
+      const [edit, up, down, gone] = tools.children;
+      edit.setAttribute("aria-label", opened === rule ? `Done choosing files for ${called}` : `Choose which files go to ${called}. To rename it, type in its name box.`);
+      up.setAttribute("aria-label", `Move ${called} up`);
+      down.setAttribute("aria-label", `Move ${called} down`);
+      gone.setAttribute("aria-label", `Delete ${called}`);
+    };
+    labels();
+    input.addEventListener("input", labels);
+    fill.set(rule, (name) => { suggested(name); labels(); });
     const item = h("li", { class: rule.on ? "" : "off" },
-      h("div", { class: "rule-top" },
-        h("div", { class: "rule-name" }, input, hint, error, summary),
-        switchButton(rule.on, `Use ${rule.folder || "this folder"}`, (on, control) => {
-          rule.on = on;
-          control.setAttribute("aria-checked", String(on));
-          item.classList.toggle("off", !on);
-        })),
+      h("div", { class: "rule-top" }, h("div", { class: "rule-name" }, input, hint, error, summary), toggle),
       tools, details);
     return item;
   }

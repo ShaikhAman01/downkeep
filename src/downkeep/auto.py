@@ -1,5 +1,6 @@
 import inspect
 import os
+import sys
 import time
 from dataclasses import replace
 
@@ -59,10 +60,11 @@ def _summary(on, rules):
     if not days:
         return "On, but no folder is set to take new files by itself, so nothing moves."
     if days[-1] == 0:
-        return "On. Every hour, new files move to their folder, even when Downkeep is closed."
+        return "On. At each hourly check, new files move to their folder, even when Downkeep is closed."
     if len(days) > 1:
-        return (f"On. Every hour, new files move to their folder once they are older than its wait ({days[0]} to "
-                f"{days[-1]} days), even when Downkeep is closed.")
+        wait = f"up to {_days(days[-1])}" if days[0] == 0 else f"{days[0]} to {days[-1]} days"
+        return (f"On. Every hour, new files move to their folder once they are older than its wait ({wait}), "
+                "even when Downkeep is closed.")
     return f"On. Every hour, new files older than {_days(days[0])} move to their folder, even when Downkeep is closed."
 
 
@@ -230,7 +232,7 @@ def _all_left(root, now):
 def _seen(entry, file, now, gap, behind):
     if not entry or entry["inode"] != file.inode:
         return {"left": False, "inode": file.inode, "size": file.size, "mtime": file.mtime_ns,
-                "waited": 0, "same": now, "tried": 0, "behind": behind}
+                "waited": 0, "same": _settled(file, now), "tried": 0, "behind": behind}
     # First seen while the clock was behind: the time back to the last good check may be from before it came
     counted = 0 if entry["behind"] and not behind else gap
     entry = entry | {"waited": entry["waited"] + counted, "behind": entry["behind"] and behind}
@@ -238,6 +240,19 @@ def _seen(entry, file, now, gap, behind):
     if (entry["size"], entry["mtime"]) != (file.size, file.mtime_ns) or entry["same"] > now:
         return entry | {"size": file.size, "mtime": file.mtime_ns, "same": now}
     return entry
+
+
+def _settled(file, now):
+    """When the file last changed. An old date kept while writing doesn't count: writing moves ctime, and on
+    Windows the file's creation time is used instead."""
+    try:
+        info = os.stat(file.path, follow_symlinks=False)
+    except OSError:
+        return now
+    if (info.st_ino, info.st_size, info.st_mtime_ns) != (file.inode, file.size, file.mtime_ns):
+        return now
+    made = getattr(info, "st_birthtime_ns", None) if sys.platform == "win32" else None
+    return min(now, max(info.st_mtime_ns, info.st_ctime_ns if made is None else made))
 
 
 def _names(root):

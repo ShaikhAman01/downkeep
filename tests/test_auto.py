@@ -3,6 +3,7 @@ import json
 import os
 import random
 import sys
+import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -10,10 +11,12 @@ from unittest import mock
 
 from downkeep import auto, engine
 from downkeep.model import ActionError, Busy, Result, Stay
+from downkeep.scan import FileRecord
 from downkeep.sorting import DEFAULT_RULES, RULES_KEY, check_rules, saved_rules
 from downkeep.store import Store
 from tests.helpers import FolderTest
 
+MINUTE = 60 * 10**9
 HOUR = 3_600 * 10**9
 DAY = 24 * HOUR
 START = 1_750_000_000 * 10**9
@@ -230,6 +233,41 @@ class Behaviour:
         self.assertEqual(self.run_at(HOUR), [])
         self.assertEqual(self.run_at(59 * 10**9), [])
         self.assertEqual(self.run_at(10**9), ["a.png"])
+
+    def test_no_wait_moves_at_the_first_check_that_sees_it(self):
+        self.now = time.time_ns()
+        self.on(days=0)
+        self.put("a.png", age=2 * MINUTE)
+        self.assertEqual(self.run_at(2 * MINUTE), ["a.png"])
+        self.assertEqual(self.moved(), ["Images/a.png"])
+
+    def test_no_wait_still_waits_for_a_file_written_just_before_the_check(self):
+        self.now = time.time_ns()
+        self.on(days=0)
+        self.put("a.zip", age=DAY)
+        self.assertEqual(self.run_at(10**10), [])
+        self.assertEqual(self.run_at(HOUR), ["a.zip"])
+
+    def test_a_wait_in_days_still_counts_from_first_seen(self):
+        self.now = time.time_ns()
+        self.on(days=1)
+        self.put("a.png", age=2 * DAY)
+        self.assertEqual(self.run_at(2 * MINUTE), [])
+        self.assertEqual(self.store.get(auto.LEDGER)["files"]["a.png"]["waited"], 0)
+        self.assertEqual(self.hours(23), [])
+        self.assertEqual(self.hours(1), ["a.png"])
+
+    def test_settled_only_trusts_the_file_the_scan_saw(self):
+        path = self.put("a.png", age=DAY)
+        info = os.stat(path)
+        same = FileRecord("a.png", str(path), info.st_size, info.st_mtime_ns, info.st_dev, info.st_ino, 1)
+        later = self.now + 10**15 + time.time_ns()
+        made = getattr(info, "st_birthtime_ns", info.st_ctime_ns) if sys.platform == "win32" else info.st_ctime_ns
+        self.assertEqual(auto._settled(same, later), max(info.st_mtime_ns, made))
+        self.assertEqual(auto._settled(same, info.st_mtime_ns), info.st_mtime_ns)
+        for other in (FileRecord("a.png", str(path), info.st_size + 1, info.st_mtime_ns, 0, info.st_ino, 1),
+                      FileRecord("b.png", str(self.folder / "b.png"), 1, 0, 0, 0, 1)):
+            self.assertEqual(auto._settled(other, later), later)
 
     def test_growing_file_with_a_kept_date_is_not_finished(self):
         self.on(days=0)
@@ -649,7 +687,7 @@ class Behaviour:
         for days, own, expected in [
             (0, [], "new files move to their folder,"), (3, [], "older than 3 days move"),
             (1, [{"folder": "Cats", "words": ["cat"], "days": 7}], "once they are older than its wait (1 to 7 days),"),
-            (2, [{"folder": "Cats", "words": ["cat"], "days": 0}], "once they are older than its wait (0 to 2 days),"),
+            (2, [{"folder": "Cats", "words": ["cat"], "days": 0}], "once they are older than its wait (up to 2 days),"),
         ]:
             self.on(*own, days=days)
             self.assertIn(expected, self.status()["summary"])

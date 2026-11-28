@@ -4,7 +4,7 @@ import { loadRules } from "./rules.js";
 import { listRuns, loadHistory, place, showHistory, undo } from "./runs.js";
 
 const DAYS = [0, 1, 2, 3, 7, 14, 30];
-const after = (days) => (days === 0 ? "right away" : `after ${plural(days, "day")}`);
+const after = (days) => (days === 0 ? "at the next check" : `after ${plural(days, "day")}`);
 const NEVER = "Trash is never automatic. Anything unclear stays in Downloads.";
 const SLIDE = 170;
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -82,7 +82,7 @@ function draw(status, rules, focus, arriving = false) {
   }
 
   async function change(rule, changes, control, undoChange) {
-    shown = await save(shown, rule, changes, control, undoChange, problem);
+    await save(() => shown, (rules) => { shown = rules; }, rule, changes, control, undoChange, problem);
     idle();
   }
 
@@ -149,9 +149,17 @@ function draw(status, rules, focus, arriving = false) {
   }
 }
 
-/** Saves one folder's change and gives back every folder as stored, or as it was when that fails. */
-async function save(rules, rule, changes, control, undoChange, problem) {
+let saving = Promise.resolve();
+
+/** One change at a time, each on top of the one before, so two quick changes never undo each other. */
+function save(get, put, rule, changes, control, undoChange, problem) {
   control.disabled = true;
+  saving = saving.then(async () => put(await store(get(), rule, changes, control, undoChange, problem))).catch(() => {});
+  return saving;
+}
+
+/** Saves one folder's change and gives back every folder as stored, or as it was when that fails. */
+async function store(rules, rule, changes, control, undoChange, problem) {
   problem.textContent = "";
   const next = rules.map((other) => (other.id === rule.id ? { ...other, ...changes } : other));
   try {
@@ -191,7 +199,8 @@ export function intro(status, elsewhere) {
 
 export function every(used, which = "as set below") {
   const days = [...new Set(used.map((rule) => rule.days))];
-  const age = days.length === 1 ? (days[0] ? `older than ${plural(days[0], "day")} ` : "") : `old enough, ${which}, `;
+  if (days.length === 1 && !days[0]) return "At each hourly check, new files move to their folder, even when Downkeep is closed.";
+  const age = days.length === 1 ? `older than ${plural(days[0], "day")} ` : `old enough, ${which}, `;
   return `Every hour, new files ${age}move to their folder, even when Downkeep is closed.`;
 }
 
@@ -228,7 +237,7 @@ export function preview(rules, back = () => go.tab("auto")) {
   }
 
   async function change(rule, changes, control, undoChange) {
-    shown = await save(shown, rule, changes, control, undoChange, problem);
+    await save(() => shown, (rules) => { shown = rules; }, rule, changes, control, undoChange, problem);
     sum();
   }
 

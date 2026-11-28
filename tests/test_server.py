@@ -576,7 +576,7 @@ class PageTest(unittest.TestCase):
             "On. It only moves files that arrived after you turned it on, using the folders you approved.",
             "On for Other. It only moves files that arrived there after it was turned on.",
             "Every hour, new files older than 1 day move to their folder, even when Downkeep is closed.",
-            "Every hour, new files move to their folder, even when Downkeep is closed.",
+            "At each hourly check, new files move to their folder, even when Downkeep is closed.",
             "Every hour, new files old enough, as set for each folder, move to their folder, even when Downkeep is closed.",
         ])
 
@@ -642,6 +642,27 @@ class PageTest(unittest.TestCase):
         self.assertEqual(seen["saved"], 1)
         self.assertEqual((seen["turnOn"], seen["now"]), (True, True))
         self.assertEqual(seen["back"], "false")
+
+    def test_two_quick_changes_are_both_saved(self):
+        seen = self.run_page(self.AUTO % "false" + """
+          core.go.changed = () => {};
+          const answer = globalThis.fetch;
+          globalThis.fetch = async (path, init) => {
+            if (path !== "/api/rules/save") return answer(path, init);
+            const sent = JSON.parse(init.body);
+            asked.push([path, sent]);
+            await sleep(30);
+            return { ok: true, status: 200, json: async () => sent };
+          };
+          const knob = (name) => find(panel, (node) => node.attrs?.role === "switch" && node.attrs["aria-label"] === `Move new files to ${name}`)[0];
+          press(knob("Documents"), 0);
+          press(knob("Images"), 0);
+          await sleep(200);
+          const saves = asked.filter((call) => call[0] === "/api/rules/save").map((call) => call[1].rules.map((rule) => rule.auto));
+          return { saves, shown: [knob("Documents").attrs["aria-checked"], knob("Images").attrs["aria-checked"]] };
+        """)
+        self.assertEqual(seen["saves"], [[False, True, True], [False, False, True]])
+        self.assertEqual(seen["shown"], ["false", "false"])
 
     def test_folders_wait_and_cannot_change_while_automatic_is_off(self):
         body = """
@@ -856,6 +877,23 @@ class PageTest(unittest.TestCase):
              ["Move up", "Move Bills up", True], ["Move down", "Move Bills down", False], ["Delete", "Delete Bills", False]],
             [["Choose files", "Choose which files go to Class notes. To rename it, type in its name box.", False],
              ["Move up", "Move Class notes up", False], ["Move down", "Move Class notes down", True], ["Delete", "Delete Class notes", False]],
+        ])
+
+    def test_change_folders_labels_follow_a_typed_name(self):
+        seen = self.run_page("""
+          const rule = (id, folder) => ({ id, folder, words: ["x"], kinds: [], extensions: [], sites: [], on: true, auto: false, days: 7 });
+          answers["/api/rules"] = { rules: [rule("own-1", "Bills"), rule("documents", "Documents")], kinds: [], defaults: [rule("documents", "Documents")] };
+          await rules.showRules();
+          const boxes = find(panel, (node) => node.tagName === "input" && /folder-name/.test(node.attrs.class ?? ""));
+          await type(boxes[0], "Receipts");
+          await type(boxes[1], "Papers");
+          const named = (node) => node.attrs?.["aria-label"];
+          const tool = (node) => node.tagName === "button" && ["Choose files", "Move up", "Move down", "Delete"].includes(node.textContent);
+          return find(panel, (node) => tool(node) || node.attrs?.role === "switch").map(named);
+        """)
+        self.assertEqual(seen, [
+            "Use Receipts", "Choose which files go to Receipts. To rename it, type in its name box.", "Move Receipts up",
+            "Move Receipts down", "Delete Receipts", "Use Papers",
         ])
 
     def test_the_closed_screen_shows_the_logo_and_can_close_its_own_window(self):
