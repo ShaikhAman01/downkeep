@@ -192,7 +192,7 @@ class ActionsTest(FolderTest):
 
 ROUTES = [
     "/api/rules/name", "/api/tidy/later", "/api/system", "/api/trash", "/api/tidy/plan", "/api/tidy/apply", "/api/history", "/api/undo",
-    "/api/rules", "/api/rules/save", "/api/auto", "/api/auto/set",
+    "/api/rules", "/api/rules/save", "/api/auto", "/api/auto/set", "/api/guide/seen",
 ]
 
 
@@ -705,8 +705,41 @@ class OtherRoutesTest(ActionsTest):
         self.actions.scheduled = (False, "No timer here")
         self.assertEqual(self.good("/api/system"), {
             "tidy": True, "trash": True, "restore": False,
-            "auto": {"available": False, "why": "No timer here"}, "recovered": None,
+            "auto": {"available": False, "why": "No timer here"}, "recovered": None, "guide": False,
         })
+
+    def test_the_guide_shows_until_it_is_seen_or_skipped(self):
+        self.assertFalse(self.good("/api/system")["guide"])
+        self.assertEqual(self.good("/api/guide/seen"), {})
+        self.assertTrue(self.good("/api/system")["guide"])
+        self.assertEqual(self.actions.did("set_setting"), [("set_setting", server.GUIDE, True)])
+        self.assertEqual(self.good("/api/guide/seen"), {})
+        self.assertTrue(self.good("/api/system")["guide"])
+
+    def test_the_guide_counts_as_seen_when_the_records_cannot_be_read(self):
+        def broken(key, default=None):
+            raise OSError("locked")
+        self.actions.setting = broken
+        self.assertTrue(self.good("/api/system")["guide"])
+
+    def test_only_a_plain_true_counts_as_seen(self):
+        for value in ["yes", 1, [], {"seen": True}, None]:
+            with self.subTest(value=value):
+                self.actions.settings[server.GUIDE] = value
+                self.assertFalse(self.good("/api/system")["guide"])
+
+    def test_the_guide_is_remembered_by_the_real_records(self):
+        if not REAL:
+            self.skipTest("records aren't available here")
+        from downkeep.store import Store
+
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {"DOWNKEEP_DATA": folder}):
+            actions = Actions()
+            self.assertIs(actions.setting(server.GUIDE, False), False)
+            actions.set_setting(server.GUIDE, True)
+            self.assertIs(actions.setting(server.GUIDE, False), True)
+            with Store() as store:
+                self.assertIs(store.get(server.GUIDE), True)
 
     def test_automatic(self):
         self.assertFalse(self.good("/api/auto")["on"])

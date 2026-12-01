@@ -3,6 +3,7 @@ import {
   act, acts, baseName, bdi, bin, button, capital, clean, copyPicture, ended, entry, facts, go, h, human, icon, kindOf, list,
   historyIcon, lone, main, mark, picture, plural, restage, sheet, small, stage, state, ticks, toast, total, visit, zipPicture,
 } from "./core.js";
+import { hint } from "./guide.js";
 import { showHistory } from "./runs.js";
 
 /** After something was moved to the Trash and nothing proven is left. */
@@ -10,6 +11,10 @@ export const allClear = (report) => !proof(report).proven.length && report.files
   && state.history.some((run) => run.kind === "trash" && !run.undone);
 
 const SHOWN = 500;
+const HINTS = {
+  "Already extracted": "Zips whose every file is already in this folder, same name, size and contents.",
+  "Exact copies": "Files with the very same contents as another file here. The original stays.",
+};
 const off = new Set();
 let current = null;
 
@@ -208,7 +213,7 @@ export function showClutter(quiet = false) {
   function group(title, value, items) {
     const extra = items.length - SHOWN;
     return [
-      h("h2", {}, title, h("span", {}, value)),
+      h("h2", {}, title, HINTS[title] ? hint(title, HINTS[title]) : null, h("span", {}, value)),
       h("ul", {}, ...items.slice(0, SHOWN).map((item) => row(item, kindOf(item.name), item.name, human(item.bytes)))),
       extra > 0 ? h("p", { class: "none" }, `And ${extra.toLocaleString()} more.${canTrash ? " Move all shows every one." : ""}`) : null,
     ];

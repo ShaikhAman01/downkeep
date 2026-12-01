@@ -22,7 +22,7 @@ from tests.helpers import FolderTest
 from tests.test_actions import FakeActions
 
 
-SCRIPTS = ["app.js", "ask.js", "auto.js", "clutter.js", "core.js", "rules.js", "runs.js", "tidy.js"]
+SCRIPTS = ["app.js", "ask.js", "auto.js", "clutter.js", "core.js", "guide.js", "rules.js", "runs.js", "tidy.js"]
 
 
 class Clock:
@@ -462,15 +462,35 @@ function el(tag) {
     remove() { if (this.parent) this.parent.children = this.parent.children.filter((child) => child !== this); },
     querySelectorAll() { return []; },
     get textContent() { return this.children.map((c) => (typeof c === "string" ? c : c.textContent)).join(""); },
-    set textContent(t) { this.children = [String(t)]; } };
+    set textContent(t) { this.children = [String(t)]; },
+    get className() { return this.attrs.class ?? ""; }, set className(t) { this.attrs.class = String(t); },
+    get classList() {
+      const self = this;
+      const names = () => (self.attrs.class ?? "").split(" ").filter(Boolean);
+      const list = {
+        contains: (name) => names().includes(name),
+        add: (...more) => { self.attrs.class = [...new Set([...names(), ...more])].join(" "); },
+        remove: (...less) => { self.attrs.class = names().filter((name) => !less.includes(name)).join(" "); },
+        toggle: (name, on = !names().includes(name)) => { (on ? list.add : list.remove)(name); return on; },
+      };
+      return list;
+    } };
   return new Proxy(e, { get: (t, k) => (k in t ? t[k] : any) });
 }
 const picked = {};
-globalThis.document = new Proxy({ createElement: el, createElementNS: (ns, tag) => el(tag), querySelector: (s) => (picked[s] ??= el("div")), documentElement: el("html") },
+const docHandlers = {};
+globalThis.targets = {};
+globalThis.document = new Proxy({ createElement: el, createElementNS: (ns, tag) => el(tag), querySelector: (s) => (picked[s] ??= el("div")), documentElement: el("html"),
+  body: el("body"), querySelectorAll: (s) => s.split(", ").flatMap((one) => globalThis.targets[one] ?? []),
+  addEventListener(n, f) { (docHandlers[n] ??= []).push(f); },
+  removeEventListener(n, f) { docHandlers[n] = (docHandlers[n] ?? []).filter((one) => one !== f); } },
   { get: (t, k) => (k in t ? t[k] : any) });
 globalThis.matchMedia = () => ({ matches: false, addEventListener() {} });
 globalThis.SVGElement = class {};
 globalThis.addEventListener = () => {};
+globalThis.innerWidth = 1080;
+globalThis.innerHeight = 780;
+document.documentElement.clientWidth = 1080;
 globalThis.window = { close() { globalThis.closes = (globalThis.closes ?? 0) + 1; } };
 const stored = new Map();
 Object.defineProperty(globalThis, "sessionStorage", { configurable: true, value: {
@@ -491,13 +511,18 @@ const clutter = await import(new URL(`file://${page}/clutter.js`));
 const auto = await import(new URL(`file://${page}/auto.js`));
 const tidy = await import(new URL(`file://${page}/tidy.js`));
 const rules = await import(new URL(`file://${page}/rules.js`));
+const guide = await import(new URL(`file://${page}/guide.js`));
+const key = (name, more = {}) => { for (const f of docHandlers.keydown ?? []) f({ key: name, preventDefault() {}, stopPropagation() {}, ...more }); };
+const fire = (node, name, more = {}) => { for (const f of node.handlers[name] ?? []) f({ preventDefault() {}, stopPropagation() {}, ...more }); };
+const box = (left, top, width, height) => ({ getClientRects: () => [1], getBoundingClientRect: () => ({ left, top, width, height, right: left + width, bottom: top + height }),
+  scrollIntoView() { globalThis.scrolled = (globalThis.scrolled ?? 0) + 1; }, textContent: "" });
 const panel = document.querySelector("#stage");
 const find = (node, test, out = []) => {
   if (typeof node !== "string") { if (test(node)) out.push(node); (node.children ?? []).forEach((child) => find(child, test, out)); }
   return out;
 };
 const result = await (async () => { %s })();
-console.log(JSON.stringify(result));
+process.stdout.write(`${JSON.stringify(result)}\n`, () => process.exit(0));
 """
 
 
@@ -943,6 +968,223 @@ class PageTest(unittest.TestCase):
           return globalThis.closes;
         """)
         self.assertEqual(seen, 0)
+
+
+    GUIDE = """
+      core.state.report = { folder: "/x/Downloads", files: 4 };
+      core.state.system = { tidy: true, trash: true, restore: true, guide: false };
+      const layer = () => find(document.body, (node) => /^guide( |$)/.test(node.attrs?.class ?? ""))[0];
+      const card = () => find(document.body, (node) => node.attrs?.role === "dialog")[0];
+      const words = () => find(card(), (node) => ["h2", "p"].includes(node.tagName)).map((node) => node.textContent);
+      const title = () => find(card(), (node) => node.tagName === "h2")[0].textContent;
+      const buttons = () => find(card(), (node) => node.tagName === "button");
+      const pressNamed = (name) => press(buttons().find((node) => node.textContent === name), 20);
+      const seen = () => asked.filter((call) => call[0] === "/api/guide/seen").length;
+      const everything = () => {
+        Object.assign(globalThis.targets, {
+          "#sum > h1": [box(20, 60, 260, 30)], "#sum > .bar": [box(20, 100, 260, 14)], "#sum > p": [box(20, 118, 260, 20)],
+          "#tabs": [box(20, 150, 280, 36)], "#stage .acts .main-act:not(:disabled)": [box(400, 700, 160, 46)],
+          "#list .item, #stage .acts button": [], "#sum .where .link": [box(200, 140, 90, 30)],
+        });
+        globalThis.targets["#list .item"] = [Object.assign(box(20, 600, 260, 36), { textContent: "History" })];
+      };
+    """
+
+    def test_the_welcome_shows_on_the_first_open_and_not_after(self):
+        seen = self.run_page(self.GUIDE + """
+          core.state.system.guide = true;
+          const already = guide.welcomeOnce();
+          core.state.system.guide = false;
+          core.state.acting = true;
+          const acting = guide.welcomeOnce();
+          core.state.acting = false;
+          core.app.classList.add("plain");
+          const plain = guide.welcomeOnce();
+          core.app.classList.remove("plain");
+          const first = guide.welcomeOnce();
+          const open = { title: title(), role: card().attrs.role, modal: card().attrs["aria-modal"], label: card().attrs["aria-labelledby"],
+                         labelled: find(card(), (node) => node.attrs?.id === card().attrs["aria-labelledby"]).length, inert: core.app.inert,
+                         words: [card().textContent], buttons: buttons().map((node) => node.textContent), focused: globalThis.focused.textContent };
+          await pressNamed("Skip");
+          const again = guide.welcomeOnce();
+          return { already, acting, plain, first, open, again, isOpen: guide.isOpen(), inert: core.app.inert, seen: seen(), stored: core.state.system.guide };
+        """)
+        self.assertEqual([seen["already"], seen["acting"], seen["plain"], seen["first"], seen["again"]], [False, False, False, True, False])
+        self.assertEqual(seen["open"]["title"], "Welcome to Downkeep")
+        self.assertEqual([seen["open"]["role"], seen["open"]["modal"], seen["open"]["label"], seen["open"]["labelled"]], ["dialog", "true", "guide-title", 1])
+        self.assertTrue(seen["open"]["inert"])
+        self.assertEqual(seen["open"]["buttons"], ["Show me around", "Skip"])
+        self.assertEqual(seen["open"]["focused"], "Show me around")
+        for text in ["ClutterCopies, and zips you've already unpacked. Each one comes with proof.",
+                     "TidySorts the rest into folders. You see the plan first.", "AutomaticOptional. Tidies new files every hour.",
+                     "Nothing moves until you press a yellow button. Everything can be undone."]:
+            self.assertIn(text, "".join(seen["open"]["words"]))
+        self.assertEqual([seen["isOpen"], seen["inert"], seen["seen"], seen["stored"]], [False, False, 1, True])
+
+    def test_done_walks_every_step_and_stores_seen(self):
+        seen = self.run_page(self.GUIDE + """
+          everything();
+          guide.openGuide();
+          await pressNamed("Show me around");
+          const walked = [];
+          for (let step = 0; step < 6 && guide.isOpen(); step += 1) {
+            const count = find(card(), (node) => node.attrs?.class === "guide-count")[0].textContent;
+            const spot = find(layer(), (node) => /guide-spot/.test(node.attrs?.class ?? ""))[0];
+            const status = find(card(), (node) => node.attrs?.role === "status")[0].textContent;
+            walked.push([count, title(), buttons().map((node) => node.textContent), spot.classList.contains("on"), status.startsWith(`Step ${step + 1} of 5. `), globalThis.focused.textContent]);
+            if (step === 2) { await pressNamed("Back"); walked.push(["back", title()]); await pressNamed("Next"); }
+            await pressNamed(buttons().at(-1).textContent);
+          }
+          return { walked, seen: seen(), open: guide.isOpen() };
+        """)
+        self.assertEqual(seen["walked"], [
+            ["1 of 5", "What can go", ["Skip", "Next"], True, True, "Next"],
+            ["2 of 5", "Three ways to clean up", ["Skip", "Back", "Next"], True, True, "Next"],
+            ["3 of 5", "Yellow buttons do the work", ["Skip", "Back", "Next"], True, True, "Next"],
+            ["back", "Three ways to clean up"],
+            ["4 of 5", "Put anything back", ["Skip", "Back", "Next"], True, True, "Next"],
+            ["5 of 5", "Any folder you like", ["Skip", "Back", "Done"], True, True, "Done"],
+        ])
+        self.assertEqual([seen["seen"], seen["open"]], [1, False])
+
+    def test_replay_opens_the_guide_again_after_it_was_seen(self):
+        seen = self.run_page(self.GUIDE + """
+          everything();
+          core.state.system.guide = true;
+          const auto = guide.welcomeOnce();
+          guide.openGuide();
+          const replay = [guide.isOpen(), title()];
+          await pressNamed("Show me around");
+          const tour = title();
+          await pressNamed("Skip");
+          return { auto, replay, tour, open: guide.isOpen(), seen: seen() };
+        """)
+        self.assertEqual(seen, {"auto": False, "replay": [True, "Welcome to Downkeep"], "tour": "What can go", "open": False, "seen": 1})
+
+    def test_steps_without_their_target_are_skipped(self):
+        seen = self.run_page(self.GUIDE + """
+          Object.assign(globalThis.targets, { "#tabs": [box(20, 150, 280, 36)], "#sum .where .link": [box(200, 140, 90, 30)] });
+          guide.openGuide();
+          await pressNamed("Show me around");
+          const spot = () => find(layer(), (node) => /guide-spot/.test(node.attrs?.class ?? ""))[0].classList.contains("on");
+          const first = [find(card(), (node) => node.attrs?.class === "guide-count")[0].textContent, title(), spot()];
+          await pressNamed("Next");
+          const second = [find(card(), (node) => node.attrs?.class === "guide-count")[0].textContent, title(), words().at(-2), spot()];
+          globalThis.targets["#sum .where .link"] = [];
+          await pressNamed("Next");
+          return { first, second, open: guide.isOpen(), seen: seen() };
+        """)
+        self.assertEqual(seen["first"], ["1 of 3", "Three ways to clean up", True])
+        self.assertEqual(seen["second"], ["2 of 3", "Yellow buttons do the work",
+                                          "There's none on this screen right now. When there is, nothing moves until you press it, and you always see what will happen first.", False])
+        self.assertEqual([seen["open"], seen["seen"]], [False, 1])
+
+    def test_the_callout_stays_inside_the_window(self):
+        seen = self.run_page("""
+          const size = { width: 351, height: 220 };
+          const inside = (where, width, height) => where.x >= 12 && where.y >= 12 && where.x + size.width <= width - 12 && where.y + size.height <= height - 12;
+          const cases = [
+            [{ left: 10, top: 10, right: 300, bottom: 60, width: 290, height: 50 }, 375, 812],
+            [{ left: 10, top: 700, right: 365, bottom: 790, width: 355, height: 90 }, 375, 812],
+            [{ left: 0, top: 0, right: 375, bottom: 812, width: 375, height: 812 }, 375, 812],
+            [{ left: 900, top: 300, right: 1070, bottom: 340, width: 170, height: 40 }, 1080, 780],
+            [null, 375, 812],
+          ];
+          const placed = cases.map(([target, width, height]) => guide.calloutAt(target, size, width, height));
+          const below = guide.calloutAt(cases[0][0], size, 375, 812);
+          const above = guide.calloutAt(cases[1][0], size, 375, 812);
+          const cut = guide.spotFor([box(-40, 790, 100, 60)], 375, 812);
+          return { inside: placed.map((where, at) => inside(where, cases[at][1], cases[at][2])), below: below.y, above: above.y + size.height, cut };
+        """)
+        self.assertEqual(seen["inside"], [True] * 5)
+        self.assertEqual(seen["below"], 72)
+        self.assertEqual(seen["above"], 688)
+        self.assertEqual(seen["cut"], {"top": 784, "left": 2, "bottom": 810, "right": 66, "width": 64, "height": 26})
+
+    def test_escape_skips_and_tab_stays_inside(self):
+        seen = self.run_page(self.GUIDE + """
+          everything();
+          guide.openGuide();
+          await pressNamed("Show me around");
+          key("Escape");
+          return { open: guide.isOpen(), seen: seen(), inert: core.app.inert, stored: core.state.system.guide };
+        """)
+        self.assertEqual(seen, {"open": False, "seen": 1, "inert": False, "stored": True})
+
+    def test_the_guide_never_stays_over_moving_files_or_a_closed_window(self):
+        seen = self.run_page(self.GUIDE + """
+          core.go.hush = () => guide.closeGuide(false);
+          guide.openGuide();
+          core.hold(true);
+          const acting = guide.isOpen();
+          guide.openGuide();
+          const refused = guide.isOpen();
+          core.hold(false);
+          guide.openGuide();
+          core.closed();
+          const closed = guide.isOpen();
+          guide.openGuide();
+          const after = guide.isOpen();
+          return { acting, refused, closed, after, seen: seen() };
+        """)
+        self.assertEqual(seen, {"acting": False, "refused": False, "closed": False, "after": False, "seen": 0})
+
+    def test_hints_open_on_hover_focus_and_tap_and_close_on_escape(self):
+        seen = self.run_page("""
+          const button = Object.assign(guide.hint("Proven", "Checked, not guessed."), {});
+          button.getClientRects = () => [1];
+          button.getBoundingClientRect = () => ({ left: 100, top: 100, width: 24, height: 24, right: 124, bottom: 124 });
+          const tip = () => find(document.body, (node) => node.attrs?.class === "tip")[0];
+          const note = find(document.body, (node) => node.attrs?.id === button.attrs["aria-describedby"])[0];
+          const out = { label: button.attrs["aria-label"], note: note.textContent, type: button.attrs.type };
+          fire(button, "pointerenter", { pointerType: "mouse" });
+          out.hover = [guide.hintOpen(), tip().textContent, tip().attrs["aria-hidden"]];
+          fire(button, "pointerleave", { pointerType: "mouse" });
+          out.left = guide.hintOpen();
+          fire(button, "pointerenter", { pointerType: "touch" });
+          out.touchHover = guide.hintOpen();
+          fire(button, "focus");
+          out.focus = guide.hintOpen();
+          key("Escape");
+          out.escape = guide.hintOpen();
+          fire(button, "click");
+          out.tap = guide.hintOpen();
+          fire(button, "pointerleave", { pointerType: "mouse" });
+          out.pinned = guide.hintOpen();
+          fire(button, "click");
+          out.tapAgain = guide.hintOpen();
+          fire(button, "click");
+          for (const f of docHandlers.pointerdown ?? []) f({ target: el("div") });
+          out.outside = guide.hintOpen();
+          return out;
+        """)
+        self.assertEqual(seen, {
+            "label": 'What "Proven" means', "note": "Checked, not guessed.", "type": "button",
+            "hover": [True, "Checked, not guessed.", "true"], "left": False, "touchHover": False, "focus": True, "escape": False,
+            "tap": True, "pinned": True, "tapAgain": False, "outside": False,
+        })
+
+    def test_hints_explain_the_words_people_ask_about(self):
+        seen = self.run_page("""
+          core.state.system = { trash: true, restore: true, tidy: true };
+          core.state.report = { folder: "/x/Downloads", files: 3, bytes: 300, skipped: {}, ages: [], types: [],
+            sites: { known: [], unknown: { files: 0 } }, extracted: [{ name: "a.zip", bytes: 100, files: 2, folder: "a", examples: ["x"] }],
+            duplicates: [{ names: ["Resume.pdf", "Resume (1).pdf"], bytes_each: 100 }], biggest: [] };
+          clutter.showClutter(true);
+          const titles = find(core.list, (node) => node.tagName === "h2").map((title) => [title.children[0], find(title, (node) => node.attrs?.class === "info").map((node) => node.attrs["aria-label"])]);
+          Object.assign(answers, {
+            "/api/auto": { available: true, on: true, folder: "/x/Downloads", waiting: 0, note: "" },
+            "/api/rules": { rules: [{ id: "documents", folder: "Documents", on: true, auto: true, days: 0 }, { id: "images", folder: "Images", on: true, auto: true, days: 3 }] },
+            "/api/history": { batches: [] },
+          });
+          await auto.showAuto();
+          const hints = find(panel, (node) => node.attrs?.class === "info").map((node) => [node.attrs["aria-label"], node.style.visibility]);
+          return { titles, hints };
+        """)
+        self.assertEqual(seen["titles"], [
+            ["Already extracted", ['What "Already extracted" means']], ["Exact copies", ['What "Exact copies" means']], ["Left alone", []],
+        ])
+        self.assertEqual([label for label, _ in seen["hints"]], ['What "at the next check" means'] * 2)
 
 
 class WindowTest(unittest.TestCase):

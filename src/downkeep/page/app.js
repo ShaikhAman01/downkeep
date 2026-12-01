@@ -5,6 +5,7 @@ import {
   again, app, bar, baseName, bdi, button, closed, ended, expired, folderIcon, go, h, human, list, main, message, panel, plural,
   small, stage, state, sum, tabs, toast, total, visit,
 } from "./core.js";
+import { closeGuide, hint, openGuide, welcomeOnce } from "./guide.js";
 import { lists, loadHistory, undo } from "./runs.js";
 import { forgetPlan, showTidy } from "./tidy.js";
 
@@ -14,6 +15,7 @@ const tagline = document.querySelector("#tagline");
 let fresh = null;
 
 go.lists = lists;
+go.hush = () => closeGuide(false);
 go.undo = undo;
 go.changed = forgetPlan;
 go.focus = () => {
@@ -112,7 +114,9 @@ function drawSum() {
   parts.children[0].style.flexGrow = bytes;
   parts.children[1].style.flexGrow = Math.max(0, report.bytes - bytes);
   sum.replaceChildren(...(proven.length
-    ? [h("h1", { tabindex: "-1" }, `${human(bytes)} can go`), parts, h("p", {}, `Proven, out of ${human(report.bytes)} in ${plural(report.files, "file")}`)]
+    ? [h("h1", { tabindex: "-1" }, `${human(bytes)} can go`), parts,
+      h("p", {}, `Proven, out of ${human(report.bytes)} in ${plural(report.files, "file")}`,
+        hint("Proven", "Checked, not guessed: an exact copy, or a zip whose every file is already here."))]
     : [h("h1", { tabindex: "-1" }, allClear(report) ? "All clear: no proven clutter" : report.files ? "Nothing proven" : "No files to check"), ...(report.files ? [h("p", {}, `${human(report.bytes)} in ${plural(report.files, "file")}`)] : [])]));
   tagline.hidden = state.history.length > 0;
   if (!sample) {
@@ -157,6 +161,7 @@ async function check() {
   }
   await SCREENS[state.tab](false);
   sum.querySelector("h1")?.focus({ preventScroll: true });
+  welcomeOnce();
 }
 go.check = check;
 
@@ -277,6 +282,7 @@ tabs.addEventListener("keydown", (event) => {
   TABS[(to + TABS.length) % TABS.length].focus();
 });
 again.addEventListener("click", check);
+document.querySelector("#guide-open").addEventListener("click", openGuide);
 addEventListener("focus", freshen);
 document.addEventListener("visibilitychange", freshen);
 start();

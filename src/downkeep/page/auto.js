@@ -1,5 +1,6 @@
 import { ask } from "./ask.js";
 import { baseName, bdi, button, clean, ended, enter, go, h, list, loading, panel, plural, sentence, stage, state, switchButton, trouble, visit } from "./core.js";
+import { hint } from "./guide.js";
 import { loadRules } from "./rules.js";
 import { listRuns, loadHistory, place, showHistory, undo } from "./runs.js";
 
@@ -180,14 +181,19 @@ function folderRow(rule, change) {
   const choice = h("select", { id, "aria-label": `When to move new files to ${clean(rule.folder)}` },
     ...[...new Set([...DAYS, rule.days])].sort((a, b) => a - b).map((days) => h("option", { value: days }, after(days))));
   choice.value = String(rule.days);
+  const about = hint("at the next check", "Downkeep checks once an hour, so a new file moves within the hour.");
+  // Hidden but still taking its space, so changing the menu never moves the row
+  const showAbout = () => { about.style.visibility = choice.value === "0" ? "" : "hidden"; };
+  showAbout();
+  choice.addEventListener("change", showAbout);
   let saved = rule.days;
-  choice.addEventListener("change", () => change(rule, { days: Number(choice.value) }, choice, () => { choice.value = String(saved); })
+  choice.addEventListener("change", () => change(rule, { days: Number(choice.value) }, choice, () => { choice.value = String(saved); showAbout(); })
     .then(() => { saved = Number(choice.value); }));
   const control = switchButton(rule.auto, `Move new files to ${rule.folder}`, (on) => {
     control.setAttribute("aria-checked", String(on));
     change(rule, { auto: on }, control, () => control.setAttribute("aria-checked", String(!on)));
   });
-  const item = h("li", {}, h("div", {}, h("b", {}, bdi(rule.folder)), h("p", { class: "soft" }, "to ", bdi(place(baseName(state.report.folder), rule.folder)), ", ", choice)), control);
+  const item = h("li", {}, h("div", {}, h("b", {}, bdi(rule.folder)), h("p", { class: "soft" }, "to ", bdi(place(baseName(state.report.folder), rule.folder)), ", ", choice, about)), control);
   return [item, choice, control];
 }
 

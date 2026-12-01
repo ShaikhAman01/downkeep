@@ -318,6 +318,7 @@ function closeButton(hint) {
 }
 
 export function message(title, lines, buttons = [], close = false) {
+  go.hush?.();
   app.classList.add("plain");
   tabs.hidden = true;
   panel.removeAttribute("role");
@@ -375,6 +376,7 @@ export const bar = () => h("div", { class: "progress", "aria-hidden": "true" });
 
 /** Nothing else can be pressed while files are being moved. */
 export function hold(on) {
+  if (on) go.hush?.();
   state.acting = on;
   for (const part of [side, list]) part.inert = on;
   panel.setAttribute("aria-busy", String(on));

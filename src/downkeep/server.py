@@ -46,6 +46,7 @@ KIND_WORDS = {
     "code": "A code or data file",
 }
 HIDDEN = "suggest_hidden"
+GUIDE = "guide_seen"
 HIDDEN_FOLDERS = 50
 PLAN_SECONDS = 30 * 60
 CODE_SECONDS = 120
@@ -63,6 +64,7 @@ PAGES = {
     "/rules.js": ("rules.js", "text/javascript; charset=utf-8"),
     "/runs.js": ("runs.js", "text/javascript; charset=utf-8"),
     "/auto.js": ("auto.js", "text/javascript; charset=utf-8"),
+    "/guide.js": ("guide.js", "text/javascript; charset=utf-8"),
     "/icon.svg": ("icon.svg", "image/svg+xml"),
 }
 HEADERS = {
@@ -462,7 +464,20 @@ class App:
             **self.actions.able(),
             "auto": {"available": available, "why": why},
             "recovered": _answer(self.recovered) if self.recovered else None,
+            "guide": self.guide(),
         }
+
+    def guide(self) -> bool:
+        """Whether the welcome guide was seen or skipped. Unreadable records count as seen, so it never shows every time."""
+        try:
+            return self.actions.setting(GUIDE, False) is True
+        except Exception:
+            return True
+
+    def guide_seen(self) -> dict:
+        with self._working():
+            self.actions.set_setting(GUIDE, True)
+            return {}
 
     def trash(self, names: object) -> dict:
         with self._working(acting=True) as folder:
@@ -806,6 +821,7 @@ class _Handler(BaseHTTPRequestHandler):
             "/api/tidy/later": lambda: app.later(),
             "/api/auto": lambda: app.auto(),
             "/api/auto/set": lambda: app.set_auto(body.get("on"), body.get("confirmed")),
+            "/api/guide/seen": lambda: app.guide_seen(),
         }.get(self.path)
         if work is None:
             return self._json(404, {"error": "not found"})
