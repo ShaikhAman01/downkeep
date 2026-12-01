@@ -1,6 +1,11 @@
-# Downkeep 0.1.2
+# Downkeep 0.1.3
 
 Careful cleanup for your Downloads folder. Free, no account, nothing leaves your computer.
+
+**New in 0.1.3**
+
+- A short welcome the first time you open Downkeep, and an optional 5-step tour of the screen. "How it works" in the sidebar shows it again.
+- Small ⓘ buttons explain "Proven", "Already extracted", "Exact copies" and "at the next check".
 
 **New in 0.1.2**
 
@@ -14,8 +19,8 @@ Careful cleanup for your Downloads folder. Free, no account, nothing leaves your
 
 **Download**
 
-- Windows 10 or 11 (64-bit): `Downkeep-0.1.2-windows-x64.zip`
-- Linux (64-bit, glibc 2.35 or newer, for example Ubuntu 22.04 or later): `downkeep-0.1.2-linux-x64.tar.gz`
+- Windows 10 or 11 (64-bit): `Downkeep-0.1.3-windows-x64.zip`
+- Linux (64-bit, glibc 2.35 or newer, for example Ubuntu 22.04 or later): `downkeep-0.1.3-linux-x64.tar.gz`
 
 It uses Chrome, Edge, Brave, Firefox or another browser you already have for its window.
 
