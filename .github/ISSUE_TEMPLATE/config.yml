@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Download
+    url: https://github.com/ShaikhAman01/downkeep/releases/latest
+    about: The latest release for Windows and Linux.
+  - name: Website
+    url: https://downkeep.shaikhaman.in
+    about: What Downkeep does, how it decides what is safe, and common questions.
+  - name: Security issue
+    url: mailto:shaikhaman.0020@gmail.com
+    about: Please report anything security related privately by email rather than in a public issue.

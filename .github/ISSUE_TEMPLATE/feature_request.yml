@@ -1,0 +1,47 @@
+name: Feature request
+description: Suggest an improvement or something new
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas are welcome. Downkeep is maintained by one person, so small and well shaped beats large and vague.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: What would this touch?
+      options:
+        - Clutter (copies and unzipped zips)
+        - Tidy (sorting into folders)
+        - Automatic
+        - History and undo
+        - Installing or opening it
+        - Accessibility
+        - Something else
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: What do you want to be able to do?
+      placeholder: I would like to choose a different folder for screenshots.
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would it make Downkeep better?
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send
+      options:
+        - label: I searched the existing issues and this is not already suggested
+          required: true

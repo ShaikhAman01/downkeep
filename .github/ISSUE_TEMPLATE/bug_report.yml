@@ -1,0 +1,75 @@
+name: Bug report
+description: Something in Downkeep is wrong or behaving oddly
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Please don't paste private file names, folder names or paths. Rename them to something like `report.pdf` first.
+
+  - type: input
+    id: version
+    attributes:
+      label: Downkeep version
+      description: Shown at the bottom of "More about this folder", or in the file name you downloaded.
+      placeholder: "0.1.3"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - Windows 11
+        - Windows 10
+        - Linux
+        - macOS (from source)
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: did
+    attributes:
+      label: What did you do?
+      placeholder: |
+        1. Opened Downkeep
+        2. Went to Tidy
+        3. Pressed Tidy 12 files
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened instead?
+      description: Include any message Downkeep showed, word for word.
+    validations:
+      required: true
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Optional. Please blur or crop out private file names first.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send
+      options:
+        - label: I searched the existing issues and this is not already reported
+          required: true
+        - label: I did not include private file names or paths
+          required: true

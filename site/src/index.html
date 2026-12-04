@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Downkeep: keep your Downloads clean</title>
+  <meta name="description" content="Downkeep is a free app for Windows and Linux that clears proven copies and unpacked zips out of your Downloads folder, and sorts the rest into folders. You see everything first, and one click undoes it.">
+  <link rel="canonical" href="https://downkeep.shaikhaman.in/">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Downkeep">
+  <meta property="og:title" content="Downkeep: keep your Downloads clean">
+  <meta property="og:description" content="A free app for Windows and Linux. Clears proven copies and unpacked zips, sorts the rest into folders, and undoes it all with one click.">
+  <meta property="og:url" content="https://downkeep.shaikhaman.in/">
+  <meta property="og:image" content="https://downkeep.shaikhaman.in/media/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Downkeep logo, a drawer with a yellow arrow, and the words Keep your Downloads clean">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Downkeep: keep your Downloads clean">
+  <meta name="twitter:description" content="A free app for Windows and Linux that tidies your Downloads folder. Nothing moves without your OK.">
+  <meta name="twitter:image" content="https://downkeep.shaikhaman.in/media/og.png">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/media/touch-icon.png">
+  <link rel="preload" href="/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/site.js" type="module"></script>
+</head>
+<body>
+  <!--#header-->
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-words">
+          <h1 id="hero-title">Every download, put away.</h1>
+          <p class="lede">Downkeep clears out duplicate files and zips you've already unzipped, then files the rest into folders.</p>
+          <p class="trust">Nothing moves without your OK. Everything can be undone.</p>
+          <div class="hero-acts">
+            <a class="btn" href="https://github.com/ShaikhAman01/downkeep/releases/latest" rel="noopener">
+              <svg class="glyph" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12"/></svg>
+              Download for Windows
+            </a>
+            <a class="quiet" href="#watch">Watch it in 26 seconds<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v11m-4-4 4 4 4-4"/></svg></a>
+          </div>
+          <p class="hero-small"><a href="#linux">Also for Linux</a> <span aria-hidden="true">·</span> Free and open source</p>
+        </div>
+
+        <figure class="art" data-art>
+          <svg viewBox="0 20 780 520" role="img" aria-labelledby="art-title">
+            <title id="art-title">Files dropping into drawers labelled Documents, Images and Installers, while a copy of notes.pdf goes to the Trash</title>
+            <g class="tray" transform="translate(20 0)">
+              <rect class="inside" x="6" y="312" width="178" height="40" rx="10"/>
+              <g class="paper"><rect x="26" y="236" width="112" height="140" rx="8"/><path class="k-doc" d="M120 236h10a8 8 0 0 1 8 8v10z"/><rect class="rule" x="40" y="256" width="50" height="6" rx="3"/><rect class="rule" x="40" y="270" width="70" height="6" rx="3"/></g>
+              <g class="paper drop d1"><rect x="56" y="250" width="112" height="140" rx="8"/><path class="k-doc" d="M150 250h10a8 8 0 0 1 8 8v10z"/><text x="68" y="280">notes.pdf</text><rect class="rule" x="68" y="292" width="70" height="6" rx="3"/></g>
+              <rect class="front" x="0" y="340" width="190" height="160" rx="16"/>
+              <rect class="handle" x="60" y="430" width="70" height="14" rx="7"/>
+              <text class="label" x="22" y="380">Documents</text>
+              <text class="count" x="22" y="404">12 files</text>
+            </g>
+            <g class="tray" transform="translate(215 0)">
+              <rect class="inside" x="6" y="312" width="178" height="40" rx="10"/>
+              <g class="paper"><rect x="70" y="226" width="112" height="140" rx="8"/><path class="k-img" d="M164 226h10a8 8 0 0 1 8 8v10z"/><rect class="rule" x="84" y="246" width="60" height="6" rx="3"/></g>
+              <g class="paper drop d2"><rect x="22" y="246" width="112" height="140" rx="8"/><path class="k-img" d="M116 246h10a8 8 0 0 1 8 8v10z"/><text x="34" y="276">photo.jpg</text><rect class="rule" x="34" y="288" width="64" height="6" rx="3"/></g>
+              <rect class="front" x="0" y="340" width="190" height="160" rx="16"/>
+              <rect class="handle" x="60" y="430" width="70" height="14" rx="7"/>
+              <text class="label" x="22" y="380">Images</text>
+              <text class="count" x="22" y="404">30 files</text>
+            </g>
+            <g class="tray" transform="translate(410 0)">
+              <rect class="inside" x="6" y="312" width="178" height="40" rx="10"/>
+              <g class="paper drop d3"><rect x="40" y="240" width="112" height="140" rx="8"/><path class="k-app" d="M134 240h10a8 8 0 0 1 8 8v10z"/><text x="52" y="270">setup.exe</text><rect class="rule" x="52" y="282" width="56" height="6" rx="3"/></g>
+              <rect class="front" x="0" y="340" width="190" height="160" rx="16"/>
+              <rect class="handle" x="60" y="430" width="70" height="14" rx="7"/>
+              <text class="label" x="22" y="380">Installers</text>
+              <text class="count" x="22" y="404">4 files</text>
+            </g>
+            <g class="bin" transform="translate(624 0)">
+              <g class="paper copy"><rect x="18" y="300" width="100" height="124" rx="8"/><path class="k-doc" d="M100 300h10a8 8 0 0 1 8 8v10z"/><text x="28" y="330">notes (1).pdf</text></g>
+              <path class="can" d="M8 372h120l-10 118a12 12 0 0 1-12 11H30a12 12 0 0 1-12-11z"/>
+              <path class="lid" d="M0 360h136M50 348h36"/>
+              <text class="label" x="6" y="530">Trash</text>
+              <text class="count" x="56" y="530">a proven copy</text>
+            </g>
+            <g class="arrow"><path d="M330 40h40v76h32l-52 56-52-56h32z"/></g>
+          </svg>
+        </figure>
+      </div>
+    </section>
+
+    <section class="film" id="watch" aria-labelledby="film-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="film-title">Watch it in 26 seconds</h2>
+        </div>
+        <div class="film-frame">
+          <video id="film" controls muted playsinline preload="none" width="1280" height="720" poster="/media/video-poster.webp" aria-label="Downkeep clearing a messy Downloads folder">
+            <source src="/media/downkeep-demo.mp4" type="video/mp4">
+          </video>
+        </div>
+      </div>
+    </section>
+
+    <section class="try" id="how" aria-labelledby="how-title">
+      <div class="wrap try-grid">
+        <div class="section-head">
+          <h2 id="how-title">One click, and it's tidy.</h2>
+          <p>Copies go to the Trash, everything else to its folder. Undo puts it all back.</p>
+        </div>
+
+        <div class="window" role="group" aria-labelledby="window-title">
+          <div class="window-head">
+            <svg class="fold" viewBox="0 0 22 20" aria-hidden="true"><path class="f-back" d="M2 4a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v2H2z"/><path class="f-front" d="M1 8.5A1.5 1.5 0 0 1 2.5 7h17A1.5 1.5 0 0 1 21 8.6l-.8 8a2 2 0 0 1-2 1.9H3.8a2 2 0 0 1-2-1.9z"/></svg>
+            <h3 id="window-title">Downloads</h3>
+            <span class="left" data-left>9 files</span>
+          </div>
+          <div class="files-area">
+            <ul class="files" data-files aria-label="Files in Downloads">
+              <li data-to="Trash"><i class="k-doc"></i><span class="name">notes (1).pdf<small class="proof"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Same contents as notes.pdf</small></span><b>1.2 MB</b></li>
+              <li data-to="Documents"><i class="k-doc"></i><span class="name">notes.pdf</span><b>1.2 MB</b></li>
+              <li data-to="Trash"><i class="k-zip"></i><span class="name">photos.zip<small class="proof"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>All 24 files already unzipped</small></span><b>300 MB</b></li>
+              <li data-to="Images"><i class="k-img"></i><span class="name">photo.jpg</span><b>3.1 MB</b></li>
+              <li data-to="Trash"><i class="k-img"></i><span class="name">photo (2).jpg<small class="proof"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Same contents as photo.jpg</small></span><b>3.1 MB</b></li>
+              <li data-to="Videos"><i class="k-media"></i><span class="name">video.mp4</span><b>210 MB</b></li>
+              <li data-to="Installers"><i class="k-app"></i><span class="name">setup.exe</span><b>92 MB</b></li>
+              <li data-to="Documents"><i class="k-slides"></i><span class="name">slides.pptx</span><b>12 MB</b></li>
+              <li data-to="Images"><i class="k-img"></i><span class="name">screenshot.png</span><b>640 KB</b></li>
+            </ul>
+            <p class="clear" data-clear aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22"/><path d="M14.5 24.5l6.5 6.5 13-14"/></svg><b>All clear</b></p>
+          </div>
+          <ul class="bins" aria-label="Where the files go">
+            <li data-bin="Documents"><span>Documents</span><b data-n>0</b></li>
+            <li data-bin="Images"><span>Images</span><b data-n>0</b></li>
+            <li data-bin="Videos"><span>Videos</span><b data-n>0</b></li>
+            <li data-bin="Installers"><span>Installers</span><b data-n>0</b></li>
+            <li data-bin="Trash" class="trash"><span>Trash</span><b data-n>0</b></li>
+          </ul>
+          <div class="act">
+            <button class="tidy" type="button" data-tidy>Tidy this</button>
+            <button class="undo" type="button" data-undo hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 5 4 8.5 7.5 12M4.5 8.5h7a4 4 0 0 1 0 8H9"/></svg>Undo</button>
+            <p class="status" role="status" data-status>3 proven copies. 6 files with a folder.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="proofs" id="proof" aria-labelledby="proof-title">
+      <div class="wrap proof-grid">
+        <div class="section-head">
+          <h2 id="proof-title">It only removes what it can prove</h2>
+          <p>A copy needs the same size and BLAKE2b hash as a file that stays. A zip needs every file already unzipped beside it.</p>
+        </div>
+        <figure class="receipt" aria-labelledby="receipt-title">
+          <figcaption id="receipt-title"><span>What it checked</span><span>example</span></figcaption>
+          <ol>
+            <li>
+              <p class="file">notes (1).pdf</p>
+              <p class="check"><span>same size as notes.pdf</span><i aria-hidden="true"></i><b>yes</b></p>
+              <p class="check"><span>same BLAKE2b hash, start to end</span><i aria-hidden="true"></i><b>yes</b></p>
+              <p class="result"><mark>to the Trash</mark> notes.pdf stays</p>
+            </li>
+            <li>
+              <p class="file">photos.zip</p>
+              <p class="check"><span>files from the zip found unzipped</span><i aria-hidden="true"></i><b>24 of 24</b></p>
+              <p class="check"><span>same names, sizes and checksums</span><i aria-hidden="true"></i><b>yes</b></p>
+              <p class="result"><mark>to the Trash</mark> the unzipped files stay</p>
+            </li>
+            <li>
+              <p class="file">invoice.pdf.exe</p>
+              <p class="check"><span>named like a PDF, really a program</span><i aria-hidden="true"></i><b class="warn">careful</b></p>
+              <p class="result">to Installers, with a warning</p>
+            </li>
+            <li>
+              <p class="file">resume.docx</p>
+              <p class="check"><span>Documents already has a resume.docx</span><i aria-hidden="true"></i><b>no proof</b></p>
+              <p class="result">left where it is</p>
+            </li>
+          </ol>
+          <p class="total">Nothing has moved yet. You press Tidy to approve.</p>
+        </figure>
+      </div>
+    </section>
+
+    <section class="where" aria-labelledby="where-title">
+      <div class="wrap where-grid">
+        <div class="section-head">
+          <h2 id="where-title">What happens to each file</h2>
+          <p>You see the plan first, and can untick anything.</p>
+        </div>
+        <dl class="ledger">
+          <div><dt>Exact copies</dt><dd>To the Trash. The original stays.</dd></div>
+          <div><dt>Zips you already unzipped</dt><dd>To the Trash. The unzipped files stay.</dd></div>
+          <div><dt>Documents, pictures, videos, installers</dt><dd>Into their own folders.</dd></div>
+          <div><dt>Anything unclear</dt><dd>Left alone, with the reason.</dd></div>
+          <div><dt>New downloads</dt><dd>Sorted hourly, only if you turn it on.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="promises" id="promises" aria-labelledby="promises-title">
+      <div class="wrap promises-grid">
+        <div class="section-head">
+          <h2 id="promises-title">What it never does</h2>
+        </div>
+        <ul class="never">
+          <li><h3>Delete a file for good</h3><p>Clutter goes to the Trash or Recycle Bin.</p></li>
+          <li><h3>Replace a file</h3><p>If the name is taken, the file stays put.</p></li>
+          <li><h3>Send anything anywhere</h3><p>No account, no tracking. It works offline.</p></li>
+          <li><h3>Move files without your OK</h3><p>Automatic stays off until you turn it on.</p></li>
+          <li><h3>Hide what it did</h3><p>Every run is kept in History.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="download" id="download" aria-labelledby="download-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="download-title">Download</h2>
+          <p>Free for Windows 10, 11 and Linux. Version __VERSION__.</p>
+        </div>
+        <div class="platforms">
+          <article class="platform" id="windows" aria-labelledby="windows-title">
+            <h3 id="windows-title">Windows</h3>
+            <p class="platform-file">Downkeep-__VERSION__-windows-x64.zip</p>
+            <a class="btn" href="https://github.com/ShaikhAman01/downkeep/releases/latest" rel="noopener">
+              <svg class="glyph" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12"/></svg>
+              Download for Windows
+            </a>
+            <ol class="howto">
+              <li>On the release page, under Assets, download the Windows zip.</li>
+              <li>Right-click the zip and choose <b>Extract All</b>.</li>
+              <li>Move the Downkeep folder somewhere it can stay, then double-click <b>Downkeep</b>.</li>
+            </ol>
+            <div class="warning">
+              <p class="warning-title">Windows will probably warn you the first time</p>
+              <ol class="clicks" aria-label="What to click">
+                <li>Windows protected your PC</li>
+                <li>More info</li>
+                <li>Run anyway</li>
+              </ol>
+              <p>Downkeep isn't signed with a paid certificate, so Windows can't tell who made it. It doesn't mean anything was found.</p>
+            </div>
+          </article>
+
+          <article class="platform" id="linux" aria-labelledby="linux-title">
+            <h3 id="linux-title">Linux</h3>
+            <p class="platform-file">downkeep-__VERSION__-linux-x64.tar.gz</p>
+            <a class="btn" href="https://github.com/ShaikhAman01/downkeep/releases/latest" rel="noopener">
+              <svg class="glyph" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12"/></svg>
+              Download for Linux
+            </a>
+            <ol class="howto">
+              <li>On the release page, under Assets, download the Linux file.</li>
+              <li>Unpack it and run <code>./downkeep</code> in the unpacked folder.</li>
+              <li>To add it to your menu, run <code>./install.sh</code>. It needs no sudo.</li>
+            </ol>
+            <p class="platform-note">For 64-bit Linux with glibc 2.35 or newer, such as Ubuntu 22.04 or later. Automatic needs systemd.</p>
+          </article>
+        </div>
+        <p class="mac"><b>Mac:</b> not yet.</p>
+      </div>
+    </section>
+
+    <section class="faq" id="faq" aria-labelledby="faq-title">
+      <div class="wrap faq-grid">
+        <h2 id="faq-title">Questions</h2>
+        <div class="qa">
+          <details>
+            <summary>Is it free?</summary>
+            <p>Yes. It's free and open source under the MIT License. No account, no ads.</p>
+          </details>
+          <details>
+            <summary>Is it safe?</summary>
+            <p>It never deletes for good or replaces a file. Tidy runs can be undone, and the Trash or Recycle Bin keeps the rest. The code is on <a href="https://github.com/ShaikhAman01/downkeep" rel="noopener">GitHub</a>.</p>
+          </details>
+          <details>
+            <summary>Why does Windows show a warning?</summary>
+            <p>Downkeep isn't signed with a paid certificate. Choose <b>More info</b>, then <b>Run anyway</b>. If your antivirus finds something, don't go on, and please <a href="https://github.com/ShaikhAman01/downkeep/issues" rel="noopener">tell us</a>.</p>
+          </details>
+          <details>
+            <summary>Does it need the internet?</summary>
+            <p>No. It runs on your computer and never contacts a website.</p>
+          </details>
+          <details>
+            <summary>How do I remove it?</summary>
+            <p><b>Windows:</b> turn Automatic off if you use it, then delete the Downkeep folder.</p>
+            <p><b>Linux:</b> run <code>~/.local/lib/downkeep/uninstall.sh</code> if you used <code>install.sh</code>. Otherwise delete the folder.</p>
+          </details>
+          <details>
+            <summary>What does it keep?</summary>
+            <p>Only a history of what it moved, and your folder settings, on your computer. See <a href="/privacy.html">Privacy</a>.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!--#footer-->
+</body>
+</html>
