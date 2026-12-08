@@ -42,15 +42,15 @@ class SiteTest(unittest.TestCase):
             self.assertNotIn("__VERSION__", text, name)
             self.assertIn('<header class="top">', text, name)
             self.assertIn('<footer class="foot">', text, name)
-            self.assertIn('href="/privacy.html"', text, name)
+            self.assertIn('href="/privacy"', text, name)
 
     def test_the_legal_pages_are_in_the_sitemap(self):
         sitemap = (self.dist / "sitemap.xml").read_text(encoding="utf-8")
         for name in ("privacy.html", "terms.html"):
-            self.assertIn(f"https://downkeep.shaikhaman.in/{name}", sitemap)
+            self.assertIn(f"https://downkeep.shaikhaman.in/{name.removesuffix('.html')}</loc>", sitemap)
             text = (self.dist / name).read_text(encoding="utf-8")
             self.assertRegex(text, r"<title>[^<]+</title>")
-            self.assertIn(f'<link rel="canonical" href="https://downkeep.shaikhaman.in/{name}">', text)
+            self.assertIn(f'<link rel="canonical" href="https://downkeep.shaikhaman.in/{name.removesuffix(".html")}">', text)
             self.assertIn("Last updated", text)
 
     def test_there_is_no_demo_or_mockup(self):
